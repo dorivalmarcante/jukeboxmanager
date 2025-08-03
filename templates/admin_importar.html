@@ -1,0 +1,89 @@
+<!-- templates/admin_importar.html -->
+{% extends 'base.html' %}
+
+{% block title %}Importar Dados{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Importar/Exportar Dados</h1>
+
+    <!-- Card de Exportação -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Exportar Dados Atuais</h5>
+        </div>
+        <div class="card-body">
+            <p>Baixe todos os dados atuais do sistema em formato CSV.</p>
+            <a href="{{ url_for('exportar_dados') }}" class="btn btn-success">
+                <i class="bi bi-download"></i> Baixar CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Card de Importação -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Importar Dados via CSV</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <h6><strong>Formato do arquivo CSV:</strong></h6>
+                <p>O arquivo deve ter 3 colunas com os seguintes cabeçalhos:</p>
+                <ul class="mb-2">
+                    <li><code>genero</code> - Nome do gênero musical</li>
+                    <li><code>cantor</code> - Nome do cantor/artista</li>
+                    <li><code>musica</code> - Nome da música</li>
+                </ul>
+                <p class="mb-0"><strong>Exemplo:</strong></p>
+                <code>
+                    genero,cantor,musica<br>
+                    Rock,Legião Urbana,Tempo Perdido<br>
+                    Sertanejo,Chitãozinho & Xororó,Evidências<br>
+                    MPB,Caetano Veloso,Tropicália
+                </code>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="arquivo" class="form-label">Selecione o arquivo CSV:</label>
+                    <input type="file" class="form-control" id="arquivo" name="arquivo" accept=".csv" required>
+                    <div class="form-text">Apenas arquivos .csv são aceitos (máximo 16MB).</div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Importar Dados
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card com Template de Exemplo -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Template de Exemplo</h5>
+        </div>
+        <div class="card-body">
+            <p>Baixe um arquivo de exemplo para usar como modelo:</p>
+            <button class="btn btn-outline-primary" onclick="baixarExemplo()">
+                <i class="bi bi-file-earmark-text"></i> Baixar Template de Exemplo
+            </button>
+        </div>
+    </div>
+
+    <script>
+    function baixarExemplo() {
+        const csvContent = "genero,cantor,musica\n" +
+                          "Rock,Legião Urbana,Tempo Perdido\n" +
+                          "Rock,Legião Urbana,Que País É Este\n" +
+                          "Sertanejo,Chitãozinho & Xororó,Evidências\n" +
+                          "MPB,Caetano Veloso,Tropicália\n" +
+                          "Pop,Anitta,Envolver";
+        
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'exemplo_jukebox.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+    </script>
+{% endblock %}

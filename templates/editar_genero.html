@@ -1,0 +1,21 @@
+<!-- templates/editar_genero.html -->
+{% extends 'base.html' %}
+
+{% block title %}Editar Gênero{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Editar Gênero</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('editar_genero', id=genero.id) }}">
+                <div class="mb-3">
+                    <label for="nome_genero" class="form-label">Nome do Gênero</label>
+                    <input type="text" name="nome_genero" class="form-control" value="{{ genero.nome }}" required>
+                </div>
+                <a href="{{ url_for('admin_generos') }}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

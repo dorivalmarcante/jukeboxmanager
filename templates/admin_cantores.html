@@ -1,0 +1,105 @@
+<!-- templates/admin_cantores.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Cantores{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Gerenciar Cantores</h1>
+
+    <!-- Formulário para adicionar novo cantor -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Adicionar Novo Cantor
+        </div>
+        <div class="card-body">
+            <!-- Verifica se existem gêneros cadastrados antes de mostrar o form -->
+            {% if generos %}
+            <form method="POST" action="{{ url_for('admin_cantores') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="nome_cantor" class="form-label">Nome do Cantor</label>
+                        <input type="text" name="nome_cantor" id="nome_cantor" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="genero_id" class="form-label">Gênero</label>
+                        <select name="genero_id" id="genero_id" class="form-select" required>
+                            <option value="" disabled selected>Selecione um gênero</option>
+                            {% for genero in generos %}
+                                <option value="{{ genero.id }}">{{ genero.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-warning">
+                Você precisa <a href="{{ url_for('admin_generos') }}">cadastrar um gênero</a> antes de poder adicionar um cantor.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabela para listar os cantores existentes -->
+    <div class="card">
+        <div class="card-header">
+            Cantores Cadastrados
+        </div>
+        <div class="card-body">
+            {% if cantores %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nome do Cantor</th>
+                            <th>Gênero</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cantor in cantores %}
+                        <tr>
+                            <td>{{ cantor.nome }}</td>
+                            <td>{{ cantor.genero.nome }}</td>
+                            <td class="text-end">
+                                <!-- Botão Editar -->
+                                <a href="{{ url_for('editar_cantor', id=cantor.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <!-- Botão Excluir que abre o modal -->
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalExcluirCantor{{ cantor.id }}">
+                                    Excluir
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Modal de Confirmação de Exclusão para cada cantor -->
+                        <div class="modal fade" id="modalExcluirCantor{{ cantor.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirmar Exclusão</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Tem certeza que deseja excluir o cantor "<strong>{{ cantor.nome }}</strong>"?</p>
+                                        <p class="text-danger">Atenção: Esta ação não pode ser desfeita.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <form method="POST" action="{{ url_for('excluir_cantor', id=cantor.id) }}">
+                                            <button type="submit" class="btn btn-danger">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            {% else %}
+                <p class="text-muted">Nenhum cantor cadastrado ainda.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

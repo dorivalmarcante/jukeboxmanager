@@ -1,0 +1,102 @@
+<!-- templates/admin_musicas.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Músicas{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Gerenciar Músicas</h1>
+
+    <!-- Formulário para adicionar nova música -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Adicionar Nova Música
+        </div>
+        <div class="card-body">
+            {% if cantores %}
+            <form method="POST" action="{{ url_for('admin_musicas') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="nome_musica" class="form-label">Nome da Música</label>
+                        <input type="text" name="nome_musica" id="nome_musica" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="cantor_id" class="form-label">Cantor</label>
+                        <select name="cantor_id" id="cantor_id" class="form-select" required>
+                            <option value="" disabled selected>Selecione um cantor</option>
+                            {% for cantor in cantores %}
+                                <option value="{{ cantor.id }}">{{ cantor.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-warning">
+                Você precisa <a href="{{ url_for('admin_cantores') }}">cadastrar um cantor</a> antes de poder adicionar uma música.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabela para listar as músicas existentes -->
+    <div class="card">
+        <div class="card-header">
+            Músicas Cadastradas
+        </div>
+        <div class="card-body">
+            {% if musicas %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nome da Música</th>
+                            <th>Cantor</th>
+                            <th>Gênero</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for musica in musicas %}
+                        <tr>
+                            <td>{{ musica.nome }}</td>
+                            <td>{{ musica.cantor.nome }}</td>
+                            <td>{{ musica.cantor.genero.nome }}</td> <!-- Acessando o gênero através do cantor -->
+                            <td class="text-end">
+                                <a href="{{ url_for('editar_musica', id=musica.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalExcluirMusica{{ musica.id }}">
+                                    Excluir
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Modal de Confirmação de Exclusão para cada música -->
+                        <div class="modal fade" id="modalExcluirMusica{{ musica.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirmar Exclusão</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Tem certeza que deseja excluir a música "<strong>{{ musica.nome }}</strong>"?</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <form method="POST" action="{{ url_for('excluir_musica', id=musica.id) }}">
+                                            <button type="submit" class="btn btn-danger">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted">Nenhuma música cadastrada ainda.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

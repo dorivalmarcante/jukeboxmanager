@@ -1,0 +1,81 @@
+<!-- templates/admin_generos.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Gêneros{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Gerenciar Gêneros</h1>
+
+    <!-- Formulário para adicionar novo gênero (sem alteração) -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Adicionar Novo Gênero
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_generos') }}">
+                <div class="input-group">
+                    <input type="text" name="nome_genero" class="form-control" placeholder="Nome do novo gênero" required>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela para listar os gêneros existentes -->
+    <div class="card">
+        <div class="card-header">
+            Gêneros Cadastrados
+        </div>
+        <div class="card-body">
+            {% if generos %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nome do Gênero</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for genero in generos %}
+                        <tr>
+                            <td>{{ genero.nome }}</td>
+                            <td class="text-end">
+                                <!-- Botão Editar (levará para uma nova página) -->
+                                <a href="{{ url_for('editar_genero', id=genero.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <!-- Botão Excluir (abre o modal de confirmação) -->
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalExcluir{{ genero.id }}">
+                                    Excluir
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Modal de Confirmação de Exclusão para cada gênero -->
+                        <div class="modal fade" id="modalExcluir{{ genero.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirmar Exclusão</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Tem certeza que deseja excluir o gênero "<strong>{{ genero.nome }}</strong>"?</p>
+                                        <p class="text-danger">Atenção: Esta ação não pode ser desfeita.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <form method="POST" action="{{ url_for('excluir_genero', id=genero.id) }}">
+                                            <button type="submit" class="btn btn-danger">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted">Nenhum gênero cadastrado ainda.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

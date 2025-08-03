@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jukebox - Pesquisa de Músicas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: inline-block; }
+        .htmx-request.htmx-indicator { display: inline-block; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container">
+        <header class="text-center py-5">
+            <h1 class="display-4">Jukebox Digital</h1>
+            <p class="lead">Encontre o caminho para sua música favorita!</p>
+        </header>
+
+        <!-- Bloco para exibir mensagens (flash messages ) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <main>
+            <!-- Formulário de Busca -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="input-group input-group-lg mb-3">
+                        <input type="search" 
+                               class="form-control" 
+                               name="q" 
+                               placeholder="Digite o nome da música ou do cantor..."
+                               hx-post="{{ url_for('search') }}"
+                               hx-trigger="keyup changed delay:300ms, search"
+                               hx-target="#search-results"
+                               hx-indicator=".htmx-indicator">
+                        
+                        <span class="input-group-text htmx-indicator">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Procurando...</span>
+                            </div>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Resultados -->
+            <div id="search-results">
+                <!-- Os resultados da busca aparecerão aqui -->
+            </div>
+        </main>
+
+        <footer class="text-center py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Não encontrou o que procurava?</h5>
+                            <p class="card-text">Sugira uma música para adicionarmos à nossa coleção!</p>
+                            <form action="{{ url_for('sugestao') }}" method="POST">
+                                <div class="input-group">
+                                    <input type="text" name="nome_musica_sugerida" class="form-control" placeholder="Nome da música e cantor" required>
+                                    <button class="btn btn-primary" type="submit">Enviar Sugestão</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div> <!-- Fim do .container -->
+
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

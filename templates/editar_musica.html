@@ -1,0 +1,31 @@
+<!-- templates/editar_musica.html -->
+{% extends 'base.html' %}
+
+{% block title %}Editar Música{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Editar Música</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('editar_musica', id=musica.id) }}">
+                <div class="mb-3">
+                    <label for="nome_musica" class="form-label">Nome da Música</label>
+                    <input type="text" name="nome_musica" class="form-control" value="{{ musica.nome }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="cantor_id" class="form-label">Cantor</label>
+                    <select name="cantor_id" class="form-select" required>
+                        {% for cantor in cantores %}
+                            <option value="{{ cantor.id }}" {% if cantor.id == musica.cantor_id %}selected{% endif %}>
+                                {{ cantor.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <a href="{{ url_for('admin_musicas') }}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
